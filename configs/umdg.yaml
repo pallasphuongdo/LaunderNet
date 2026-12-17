@@ -1,0 +1,8 @@
+# ETTracker UMDG baseline (ESWA'26 Algorithm 1) on the SAME shared dataset.
+# P1 has no depth field: the tracker runs unbounded, but it can only follow
+# addresses whose history exists in the shared crawl (crawler.yaml max_depth=2).
+max_queue_addresses: 100000
+min_eth: 0.01
+use_spd_gnn: false            # false = "ETTracker (w/o SPD-GNN)" setting of P1 RQ1
+token_policy_from: graphx.yaml
+trackability_from: graphx.yaml

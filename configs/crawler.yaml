@@ -1,0 +1,35 @@
+# Etherscan free-API crawler settings (data acquisition layer only).
+etherscan:
+  base_url: "https://api.etherscan.io/v2/api"   # Etherscan API V2
+  chain_id: 1                                    # Ethereum mainnet
+  api_key_env: ETHERSCAN_API_KEY                 # read from environment / .env
+  requests_per_second: 2.8                       # free tier allows 3/s; keep a safety margin
+  max_concurrency: 3                             # bounded concurrent in-flight requests
+  timeout_seconds: 30
+  max_retries: 6                                 # per request, exponential backoff
+  backoff_base_seconds: 1.0
+  backoff_max_seconds: 60.0
+  daily_request_budget: 100000                   # free tier daily cap; crawler stops cleanly before it
+  window_size: 10000                             # Etherscan page*offset limit per query
+
+crawl:
+  # Depth horizon of the shared crawl.  Must be >= max_depth of every tracker
+  # that will consume the data (graphx.yaml, umdg.yaml).
+  max_depth: 1
+  # Non-seed addresses are probed with (probe_cap + 1) records per transfer type.
+  # <= probe_cap records  -> the probe IS the complete history (verified).
+  # >  probe_cap records  -> "high-activity" address: probe-only, never tracked
+  #                          (ETTracker omits >2000-tx addresses, ESWA'26 Sec. 4.3).
+  probe_cap: 2000
+  # Fetch internal transfers + ERC-20 receipt logs for every qualifying
+  # outgoing hash so that all transfers sharing a hash can be aggregated (UMDG/GraphX).
+  enrich_hashes: true
+  # Resolve is-contract (eth_getCode) for addresses that appear in hash groups.
+  resolve_is_contract: true
+  # Minimum ETH value for an outgoing EOA/internal transfer to qualify for
+  # expansion (thesis Alg. 1 line 8).  Token policy: see graphx.yaml.
+  min_eth: 0.01
+  max_queue_addresses: 100000   # thesis termination condition
+  checkpoint_every_requests: 25
+  progress_interval_seconds: 2.0
+  eta_window: 50                # rolling window (requests) for speed/ETA

@@ -1,0 +1,31 @@
+# SPD-GNN (ETTracker Table 3) and SP-Graph construction (ETTracker Alg. 2)
+sp_graph:
+  backward_depth: 2           # n: number of ML addresses per backward path (ETTracker default n=2)
+  max_nodes: 5000             # safety cap per SP-Graph (recorded when hit)
+  one_graph_per_sp_per_case: true
+  ml_root_graphs: true        # also sample graphs rooted at ML addresses (negatives)
+model:
+  in_dim: 31                  # F0..F30
+  hidden_dim: 64
+  heads: 4
+  out_dim: 32
+  dropout: 0.3
+  bn_momentum: 0.1
+train:
+  epochs: 200
+  lr: 0.001
+  weight_decay: 0.0005
+  t0: 10
+  t_mult: 2
+  grad_clip: 1.0
+  recall_alpha: 0.7           # Eq. (5) recall-tuning coefficient
+  min_pos_weight: 1.0         # w_SP = max(n_neg/n_pos on training ROOTS, 1): SP errors never down-weighted
+  threshold_beta: 2.0         # decision threshold = argmax F_beta on the validation split (recall-weighted)
+  protocol: leave_one_case_out
+  batch_size: 32
+  val_fraction: 0.15
+  early_stopping_patience: 25
+  seed: 42
+inference:
+  threshold: 0.5              # fallback only; each fold tunes its own threshold on validation
+  device: auto                # auto | cuda | cpu

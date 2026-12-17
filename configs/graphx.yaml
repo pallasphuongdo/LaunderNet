@@ -1,0 +1,50 @@
+# LaunderNet GraphX (thesis Algorithm 1) + EMDG construction.
+original_max_depth: 15        # methodology as written in the thesis (documented, not used in RQ1 runs)
+max_depth: 1                  # RQ1 experimental setting (deliberately ONE; see depth semantics below)
+# Depth semantics: the seed is hop 0.  Addresses at hop h <= max_depth are EXPANDED
+# (their outgoing transfers are read); their recipients are recorded at hop h+1.
+# max_depth: 1 => hop 0 (seed) and hop 1 (direct recipients) are expanded; hop-2
+# recipients appear in the graph but are never expanded.  Every graphx_stats.json
+# reports `hops` so the actual expansions can be checked.
+max_queue_addresses: 100000   # stop when this many addresses have ever entered Q
+min_eth: 0.01                 # Alg. 1 line 8: tau.amount >= 0.01 ETH
+token_policy:
+  # Token-denominated values are never compared with the ETH threshold.
+  # stablecoins: keep if amount >= stablecoin_min_units (ETTracker: $10)
+  # other tokens: "keep_positive" keeps any non-zero transfer, "drop" ignores them
+  stablecoin_min_units: 10
+  other_tokens: keep_positive
+  stablecoins:                # ERC-20 contracts treated as USD stablecoins
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": USDT
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": USDC
+    "0x6b175474e89094c44da98b954eedeac495271d0f": DAI
+    "0x4fabb145d64652a948d72533023f6e7a623c7c53": BUSD
+    "0x0000000000085d4780b73119b644ae5ecd22b376": TUSD
+    "0x8e870d67f660d95d5be530380d0ec0bd388289e1": USDP
+    "0x056fd409e1d7a124bd7017459dfea2f387b6d5cd": GUSD
+# isTrackable thresholds (ETTracker ESWA'26 Sec. 4.3) on historical transfer count
+trackability:
+  low_activity_max: 300        # < 300   -> low-activity laundering address, track
+  spd_candidate_max: 2000      # 300..2000 -> SPD-GNN decides (or heuristic below)
+  heuristic_sp_min: 1000       # without SPD-GNN: > 1000 -> unlabeled SP (XBlockFlow rule)
+# SP categories that terminate taint propagation entirely (thesis SP1, ETTracker Sec. 3.1)
+terminal_sp_categories: [Mixer, CrossChain, CEX]
+
+# Fan-out / dust filter (corrected run, Bug 2).  Marks low-value recipients of
+# high-fan-out distributions as NON-PROPAGATING; their transfers stay in the EMDG
+# as evidence (role `fanout_dust`), they are not enqueued and not counted as ML
+# addresses.  Asset-aware: tokens are never compared with an ETH threshold.
+fanout_filter:
+  enabled: true
+  max_recipients_per_hash: 20       # a hash with more distinct recipients is a fan-out
+  max_recipients_per_source: 200    # an address paying more distinct recipients is a fan-out source
+  min_leaf_eth: 0.1                 # ETH dust threshold per transfer in a fan-out
+  min_leaf_stable_units: 100        # stablecoin dust threshold (units = USD)
+  min_leaf_token_share: 0.001       # other tokens: share of the source's total of that token
+  uniform_airdrop_as_dust: true     # identical amount of an (unpriced) token to > max_recipients_per_hash recipients
+# Grid used by `python -m laundernet.cli fanout-sensitivity`
+fanout_sensitivity:
+  max_recipients_per_hash: [10, 20, 50]
+  max_recipients_per_source: [100, 200, 1000]
+  min_leaf_eth: [0.05, 0.1, 0.5]
+  min_leaf_token_share: [0.0001, 0.001, 0.01]

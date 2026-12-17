@@ -1,0 +1,13 @@
+# RP1 SP3 dense subgraph (Algorithm 2) and maximum flow (Algorithm 3)
+dense:
+  min_subset_size: 1
+  record_trajectory: true     # save g(S) after each peel step
+max_flow:
+  solver: ortools             # ortools | networkx (fallback used automatically if OR-Tools is missing)
+  capacity_unit_eth: 1.0e-9   # integer capacity unit for OR-Tools
+  edge_types: [EOA, INTERNAL] # ETH-denominated transfers carry capacities
+  exclude_failed: true
+  max_paths_per_target: 50
+backward_search:                # thesis Algorithm 5 (plaintext), Stage 3 of the LaunderNet output
+  max_depth: 1                  # D_max; must not exceed graphx.yaml max_depth (one-layer experiment)
+  qualifying_only: true         # use only transfers passing the 0.01-ETH / token policy

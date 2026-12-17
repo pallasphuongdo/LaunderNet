@@ -1,0 +1,16 @@
+# Experiment / evaluation settings shared by run-laundernet, baselines and compare
+ground_truth:
+  # ettracker_published: ML addresses (MLAddress=1, SPAddress!=1) from the ETTracker TrackResult
+  # file: data/labels/{case}/ground_truth.csv supplied by the user (column `address`)
+  source: ettracker_published
+expansion_baseline: ETTracker   # UMDG + SPD-GNN; falls back to UMDG when not built
+# Every derived output (graphs, checkpoints, results) goes to results/<default_run>/.
+# Override per command with --run NAME; use --run legacy for the old layout.
+default_run: ""
+# MCR = min(A_unique, A_seed, A_stolen)/A_stolen needs configs/cases.yaml
+# stolen_amount_eth (+ stolen_amount_source); otherwise MCR is reported as unavailable.
+size_classes:
+  # Large vs small is decided from MEASURED data, not fixed sizes:
+  # a case is "large" if its normalized transfer count is >= the median over all cases.
+  rule: median_transfers
+random_seed: 42

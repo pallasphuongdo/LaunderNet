@@ -1,0 +1,17 @@
+# RP1 SP2 Multi-Dimensional Suspicion Scoring (thesis Eqs. 1-7 / DenseFlow+)
+b: 32.0                       # exponential base of Eq. (6); HoloScope/DenseFlow default
+month_seconds: 2592000        # 30-day monthly segments T^k
+segment_days: 4               # d sub-intervals per month of 4 days (= +-2-day window)
+rating_window_days: 2         # R(i,j,a,t) uses [t-d, t+d] with d = 2 days
+rating_scope: account         # account | global  (see docs/ALGORITHMS.md D5)
+rating_bins: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0000001]
+multiburst_bound: 0.5         # keep bursts with value >= 0.5 * max burst (HoloScope mbd)
+burst_bins: auto              # numpy histogram bins for TxSpike
+normalize_gamma: bound        # bound: γ = bal·KL / ln(n_i + B), fixed on V, provably in [0,1] (Bug 1)
+burst_algorithm: txspike      # LaunderNet & DenseFlow+: TxSpike; DenseFlow baseline uses multiburst
+range_tolerance: 1.0e-9       # a normalised term outside [0,1] by more than this is logged as a violation
+strict: false                 # true = raise instead of logging (used by the regression tests)
+exclude_fanout_from_scoring: true   # fan-out dust edges stay in the EMDG but not in the suspicion network
+clip_beta: true
+amount_types: [EOA, INTERNAL] # transfer types whose ETH amounts feed beta/gamma
+topology_types: [EOA, INTERNAL, TOKEN]

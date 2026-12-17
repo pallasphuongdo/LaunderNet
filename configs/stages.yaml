@@ -1,0 +1,15 @@
+# Laundering-stage rules used by `python -m laundernet.cli stage-coverage`.
+# Every method (LaunderNet, ETTracker, DenseFlow, DenseFlow+) is judged with the same rules.
+#
+# Hop 1 from the seed            -> placement (first counterparties of the stolen funds)
+# Hop >= 2, SP in the lists below -> layering / integration / other
+# Hop >= 2, not an SP            -> layering if it sends onward in the data,
+#                                   integration if fully crawled with no outflow (final wallet),
+#                                   unknown otherwise (history not in the data)
+placement_hop: 1
+layering_categories: [Mixer, DEX, Token, NFT]   # Table 1: mixers, DeFi/tokens, NFTs
+integration_categories: [CEX, CrossChain]        # cash-out to exchanges, exit to another chain
+other_categories: [Others]
+relay_counts_as: layering
+final_wallet_counts_as: integration
+stage_money: true                                 # also compute ETH max flow per stage (stage_mcr_*)
