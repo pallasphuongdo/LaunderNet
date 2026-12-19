@@ -2,7 +2,7 @@
 
 **Comprehensive Ethereum money-laundering detection, from the original source account to the terminal service provider.**
 
-This repository implements RQ1 of the LaunderGuard thesis proposal: the **LaunderNet** detection engine with its three research subpoints, evaluated on seven Ethereum heist cases against ETTracker, DenseFlow and DenseFlow+. RQ2 (zk-GraphSecure, privacy-preserving components) is **not** part of this project.
+This repository implements RQ1 of the LaunderGuard thesis proposal: the **LaunderNet** detection engine with its three research subpoints, evaluated on 11 Ethereum heist cases against ETTracker, DenseFlow and DenseFlow+. RQ2 (zk-GraphSecure, privacy-preserving components) is **not** part of this project.
 
 > No experimental results are shipped. Every number in `results/` is produced on your machine from Etherscan data. See [Reproducibility](#23-reproducibility-instructions) for what has and has not been verified.
 
@@ -80,7 +80,7 @@ pip install -r requirements.txt
 # Install LaunderNet in editable mode so `python -m laundernet.cli` works from the project root
 pip install -e .
 
-# Verify Python/library versions, CUDA and the GPU, and that configs/cases.yaml holds exactly the seven cases
+# Verify Python/library versions, CUDA and the GPU, and that configs/cases.yaml holds exactly the 11 cases
 python -m laundernet.cli check-environment
 
 # Run the test suite (no API key needed; about 40 s on a CPU)
@@ -100,11 +100,11 @@ nano .env
 * The API key is never written to the cache or to reports.
 * **Etherscan is the only blockchain data source.** No Alchemy, Infura, QuickNode, Moralis, Dune or XBlock calls exist in the code.
 
-## 11. The seven experimental cases
-AscendEXHacker, BitmartHack, CreamFinance, EasyfiHacker, HarvestFinance, NexusMutualHacker, VulcanForged. They are fixed in `configs/cases.yaml`; any change (e.g. adding PlusTokenPonzi) is rejected before a command runs. Seeds and start times are derived reproducibly from ETTracker's published results ([docs/DATASET.md](docs/DATASET.md)).
+## 11. The 11 experimental cases
+AscendEXHacker, BitmartHack, CreamFinance, EasyfiHacker, HarvestFinance, NexusMutualHacker, VulcanForged, PlusTokenPonzi, BybitExploiter, FakeMetadiumPresale, UpbitHack. They are fixed in `configs/cases.yaml`; any change is rejected before a command runs. Seeds and start times are derived reproducibly from ETTracker's published results ([docs/DATASET.md](docs/DATASET.md)).
 
 ```bash
-# Download ETTracker reference files (SP-Dataset + the seven TrackResult graphs) from a pinned commit
+# Download ETTracker reference files (SP-Dataset + the 11 TrackResult graphs) from a pinned commit
 python -m laundernet.cli fetch-references
 
 # Build the SP label table with Formula 3 (input: reference SP-Dataset + optional data/labels/sources/*.csv;
@@ -120,7 +120,7 @@ python -m laundernet.cli build-ground-truth --all-cases
 
 ## 12. Data acquisition
 ```bash
-# Crawl Etherscan for all seven cases (output: data/raw/<case>/ and data/raw/<case>/crawl_report.json)
+# Crawl Etherscan for all 11 cases (output: data/raw/<case>/ and data/raw/<case>/crawl_report.json)
 python -m laundernet.cli fetch --all-cases
 
 # Crawl one case only
@@ -243,7 +243,7 @@ DenseFlow uses MultiBurst without score weighting. DenseFlow+ uses TxSpike (Dens
 # Precision, Recall, F1, MCR and Expansion Rate for every case and method, plus the α/β/γ ablation
 python -m laundernet.cli compare --all-cases
 
-# Aggregate the seven cases (incl. large/small classes) into CSV/JSON and draw all figures
+# Aggregate the 11 cases (incl. large/small classes) into CSV/JSON and draw all figures
 python -m laundernet.cli report --all-cases
 ```
 ```bash
@@ -304,7 +304,7 @@ bash scripts/setup.sh
 # 2. Add the free Etherscan API key to .env (see section 10)
 nano .env
 
-# 3. Fetch all seven cases (rerun this line to resume after an interruption) and validate completeness
+# 3. Fetch all 11 cases (rerun this line to resume after an interruption) and validate completeness
 bash scripts/fetch_all.sh
 
 # 4. Run LaunderNet, ETTracker, DenseFlow and DenseFlow+ on the shared data
