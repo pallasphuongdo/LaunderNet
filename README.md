@@ -1,4 +1,4 @@
-# LaunderNet — Research Question 1
+# LaunderNet
 
 **Comprehensive Ethereum money-laundering detection, from the original source account to the terminal service provider.**
 
